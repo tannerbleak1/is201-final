@@ -1,0 +1,334 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Hybrid Athlete Workout Generator</title>
+
+<style>
+* {
+    box-sizing: border-box;
+}
+
+body {
+    margin: 0;
+    font-family: Arial, sans-serif;
+    background: #e8ece9;
+    color: #26332b;
+}
+
+header {
+    background: #294936;
+    color: white;
+    padding: 45px 20px;
+    text-align: center;
+}
+
+header a {
+    color: white;
+}
+
+.container {
+    max-width: 800px;
+    margin: 30px auto;
+    padding: 30px;
+    background: white;
+    border-radius: 12px;
+    box-shadow: 0 4px 15px rgba(0,0,0,0.08);
+}
+
+label {
+    display: block;
+    font-weight: bold;
+    margin-top: 20px;
+}
+
+select {
+    width: 100%;
+    padding: 12px;
+    margin-top: 8px;
+    border: 1px solid #ccc;
+    border-radius: 6px;
+    font-size: 16px;
+}
+
+button {
+    background: #294936;
+    color: white;
+    padding: 14px 20px;
+    border: none;
+    border-radius: 6px;
+    cursor: pointer;
+    font-size: 16px;
+    margin-top: 20px;
+}
+
+button:hover {
+    background: #17251d;
+}
+
+.workout {
+    background: #f1f5f2;
+    padding: 18px;
+    margin: 12px 0;
+    border-left: 5px solid #294936;
+    border-radius: 6px;
+}
+
+.workout h3 {
+    margin-top: 0;
+}
+
+.workout label {
+    font-weight: normal;
+    cursor: pointer;
+}
+
+.progress-track {
+    background: #ddd;
+    height: 22px;
+    border-radius: 20px;
+    overflow: hidden;
+}
+
+#progressBar {
+    height: 100%;
+    width: 0%;
+    background: #4c956c;
+    transition: width 0.3s;
+}
+
+footer {
+    text-align: center;
+    padding: 25px;
+    color: #294936;
+}
+
+@media (max-width: 850px) {
+    .container {
+        margin: 15px;
+        padding: 20px;
+    }
+}
+</style>
+</head>
+
+<body>
+
+<header>
+    <h1>HYBRID ATHLETE</h1>
+    <p>Personalized Workout Generator</p>
+    <a href="scratch.html">Back to Hybrid Athlete Page</a>
+</header>
+
+<div class="container">
+
+    <h2>Build Your Training Plan</h2>
+    <p>Customize your weekly workouts based on your fitness goals.</p>
+
+    <label for="goal">Primary Fitness Goal</label>
+    <select id="goal">
+        <option value="balanced">Balanced Hybrid Athlete</option>
+        <option value="muscle">Build Muscle</option>
+        <option value="running">Improve Running</option>
+    </select>
+
+    <label for="level">Experience Level</label>
+    <select id="level">
+        <option value="beginner">Beginner</option>
+        <option value="intermediate">Intermediate</option>
+        <option value="advanced">Advanced</option>
+    </select>
+
+    <label for="days">Training Days Per Week</label>
+    <select id="days">
+        <option value="3">3 Days</option>
+        <option value="4">4 Days</option>
+        <option value="5" selected>5 Days</option>
+        <option value="6">6 Days</option>
+    </select>
+
+    <button onclick="generatePlan()">Generate My Plan</button>
+
+</div>
+
+<div class="container" id="results" hidden>
+
+    <h2>Your Weekly Training Plan</h2>
+
+    <p id="progressText">0% Complete</p>
+
+    <div class="progress-track">
+        <div id="progressBar"></div>
+    </div>
+
+    <div id="schedule"></div>
+
+    <button onclick="resetProgress()">Reset Progress</button>
+
+</div>
+
+<footer>
+    Created by Tanner Bleak | IS 201
+</footer>
+
+<script>
+
+const workouts = {
+    upper: "Upper Body Strength",
+    lower: "Lower Body Strength",
+    full: "Full Body Strength",
+    easy: "Easy Run",
+    intervals: "Running Intervals",
+    long: "Long Run"
+};
+
+const plans = {
+    balanced: {
+        3: ["full", "easy", "full"],
+        4: ["upper", "easy", "lower", "long"],
+        5: ["upper", "easy", "lower", "full", "long"],
+        6: ["upper", "easy", "lower", "intervals", "full", "long"]
+    },
+    muscle: {
+        3: ["upper", "lower", "full"],
+        4: ["upper", "lower", "easy", "full"],
+        5: ["upper", "lower", "easy", "upper", "lower"],
+        6: ["upper", "lower", "easy", "upper", "lower", "long"]
+    },
+    running: {
+        3: ["easy", "full", "long"],
+        4: ["easy", "full", "intervals", "long"],
+        5: ["easy", "upper", "intervals", "lower", "long"],
+        6: ["easy", "upper", "intervals", "lower", "easy", "long"]
+    }
+};
+
+const descriptions = {
+    beginner: {
+        upper: "Bench press, rows and shoulder press. 2 sets of 10.",
+        lower: "Squats, lunges and Romanian deadlifts. 2 sets of 10.",
+        full: "Squats, push-ups and rows. 2 sets of 10.",
+        easy: "15–20 minutes of easy jogging or run-walk.",
+        intervals: "Alternate 1 minute of jogging with 2 minutes of walking, 5 times.",
+        long: "25–30 minutes at a comfortable pace."
+    },
+    intermediate: {
+        upper: "Bench press, pull-ups, rows and shoulder press. 3 sets of 8.",
+        lower: "Squats, Romanian deadlifts and lunges. 3 sets of 8.",
+        full: "Squats, bench press and rows. 3 sets of 8.",
+        easy: "25–35 minutes at a conversational pace.",
+        intervals: "6 rounds of 1 minute fast and 2 minutes easy.",
+        long: "40–50 minutes at an easy pace."
+    },
+    advanced: {
+        upper: "Bench press, weighted pull-ups, rows and shoulder press. 4 sets of 6.",
+        lower: "Squats, deadlifts and split squats. 4 sets of 6.",
+        full: "Compound strength exercises. 3 sets of 8.",
+        easy: "35–45 minutes at a conversational pace.",
+        intervals: "6 rounds of 2 minutes fast and 2 minutes easy.",
+        long: "60 minutes at a comfortable pace."
+    }
+};
+
+const trainingDays = {
+    3: [0, 2, 4],
+    4: [0, 1, 3, 5],
+    5: [0, 1, 2, 4, 5],
+    6: [0, 1, 2, 3, 4, 5]
+};
+
+function generatePlan() {
+
+    const goal = document.getElementById("goal").value;
+    const level = document.getElementById("level").value;
+    const days = Number(document.getElementById("days").value);
+
+    const selectedPlan = plans[goal][days];
+
+    const week = [
+        "Monday", "Tuesday", "Wednesday",
+        "Thursday", "Friday", "Saturday", "Sunday"
+    ];
+
+    const schedule = document.getElementById("schedule");
+    schedule.innerHTML = "";
+
+    let workoutIndex = 0;
+
+    for (let i = 0; i < 7; i++) {
+
+        if (trainingDays[days].includes(i)) {
+
+            const type = selectedPlan[workoutIndex];
+
+            schedule.innerHTML += `
+                <div class="workout">
+                    <h3>${week[i]} — ${workouts[type]}</h3>
+                    <p>${descriptions[level][type]}</p>
+                    <label>
+                        <input type="checkbox"
+                        class="completed"
+                        onchange="updateProgress()">
+                        Mark Workout Complete
+                    </label>
+                </div>
+            `;
+
+            workoutIndex++;
+
+        } else {
+
+            schedule.innerHTML += `
+                <div class="workout">
+                    <h3>${week[i]} — Recovery Day</h3>
+                    <p>Rest, stretch, walk and recover.</p>
+                </div>
+            `;
+        }
+    }
+
+    document.getElementById("results").hidden = false;
+
+    updateProgress();
+
+    document.getElementById("results").scrollIntoView({
+        behavior: "smooth"
+    });
+}
+
+function updateProgress() {
+
+    const boxes = document.querySelectorAll(".completed");
+    const checked = document.querySelectorAll(".completed:checked");
+
+    const percent = boxes.length
+        ? Math.round(checked.length / boxes.length * 100)
+        : 0;
+
+    document.getElementById("progressBar").style.width = percent + "%";
+
+    document.getElementById("progressText").textContent =
+        percent + "% Complete — " +
+        checked.length + " of " + boxes.length + " workouts";
+
+    if (percent === 100) {
+        document.getElementById("progressText").textContent +=
+            " — Great job! You finished your week!";
+    }
+}
+
+function resetProgress() {
+
+    document.querySelectorAll(".completed").forEach(box => {
+        box.checked = false;
+    });
+
+    updateProgress();
+}
+
+</script>
+
+</body>
+</html>
